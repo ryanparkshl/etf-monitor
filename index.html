@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국내 섹터·테마 ETF 성과 모니터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600&family=Noto+Serif+KR:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신문 그래픽 데스크처럼 담백하게, 숫자가 주인공
+   IDEA: 증권사 시황판 — 기간 버튼, 순위, 표
+   PICTURE: 누적 수익률 선 차트와 수익률 순위 막대
+   COLOUR: 흰 바탕/밤엔 짙은 먹색, 한국식 빨강(상승)·파랑(하락)
+   TYPE: Noto Serif KR 제목 + Noto Sans KR 본문, LAYOUT: 한 열 카드 */
+:root{color-scheme:light dark;
+--color-bg:light-dark(#ffffff,#16181b);--color-panel:light-dark(#ffffff,#1d2024);--color-fg:light-dark(#16181b,#eceef0);--color-fg-muted:light-dark(#5f6670,#a1a8b0);
+--color-border-line:light-dark(#e3e6ea,#30353b);--color-bad:#d93a3a;--cds-surface-popover:light-dark(#ffffff,#24282d);--cds-border:light-dark(#dde1e5,#3a4047);
+--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);--cds-text-secondary:light-dark(#5f6670,#a1a8b0);--cds-chart-axis:light-dark(#c7ccd2,#4a5058);--cds-chart-grid:light-dark(#eef0f2,#2a2e33);
+--cds-chart-reference:light-dark(#9aa1a9,#6b727a);--cds-gap-lg:20px;--cds-gap-md:12px;--cds-pad-lg:20px;--cds-radius:10px;--cds-font-size-title:clamp(26px,4vw,36px);
+--cds-font-size-heading:17px;--cds-font-size-caption:13px;--cds-font-weight-medium:600;--font-anthropic-serif:"Noto Serif KR",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px)}
+.dash-skeleton{color:var(--color-fg-muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.em{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.em-title{font-family:var(--font-anthropic-serif);font-weight:500;font-size:var(--cds-font-size-title);line-height:1.1;margin:0;text-wrap:balance}
+.em-lede{color:var(--color-fg-muted);margin:8px 0 0;line-height:1.6}
+.em-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.em-upd{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:6px 0 0}
+.em-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center}
+.em-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.em-seg button{border:0;background:transparent;color:var(--color-fg);padding:10px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.em-seg button+button{border-left:1px solid var(--color-border-line)}
+.em-seg button[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+.em-seg button:focus-visible,.em-chip:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
+.em-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.em-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.em-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.em-tablewrap{overflow-x:auto}
+.em-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.em-table th{text-align:right;padding:6px 8px;cursor:pointer;white-space:nowrap;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);user-select:none}
+.em-table th.l,.em-table td.l{text-align:left}
+.em-table th.is-period{color:var(--color-fg);text-decoration:underline;text-underline-offset:3px}
+.em-table td{padding:5px 8px;text-align:right;white-space:nowrap;border-top:1px solid var(--color-border-line)}
+.em-table tbody tr{cursor:pointer}
+.em-table td.nm{font-weight:var(--cds-font-weight-medium)}
+.em-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:transparent;border:1px solid var(--color-border-line)}
+.em-chart{position:relative;min-height:320px}
+.em-bars{position:relative;min-height:240px}
+.em-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.em-tip .d{color:var(--cds-text-secondary);margin-bottom:2px}
+.em-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:24px}
+.em-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-border-line);border-radius:999px;padding:2px 10px;font:inherit;font-size:var(--cds-font-size-caption);background:transparent;color:var(--color-fg);cursor:pointer}
+.em-sw{width:12px;height:3px;border-radius:2px;display:inline-block}
+.em-link{border:0;background:transparent;color:var(--color-fg-muted);font:inherit;font-size:var(--cds-font-size-caption);text-decoration:underline;cursor:pointer;padding:0}
+.em svg text{fill:var(--cds-text-secondary);font-size:12px}
+.em svg .domain,.em svg .tick line{stroke:var(--cds-chart-axis)}
+.em svg .grid line{stroke:var(--cds-chart-grid)}
+.em svg .zero{stroke:var(--cds-chart-reference)}
+.em .up{color:#d93a3a}.em .dn{color:#2f6fd6}
+.em-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+.em-table tr.bm td{background:color-mix(in srgb,var(--color-fg) 6%,transparent);font-style:italic}
+#risk .em-table th{cursor:default}
+#risk .em-tablewrap{margin-top:var(--cds-gap-md);max-height:420px;overflow-y:auto}
+.em-foot{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.6}
+</style>
+<div class="em">
+  <header id="top">
+    <h1 class="em-title">국내 섹터·테마 ETF 성과 모니터</h1>
+    <p class="em-lede">기준일 <b data-draw="asof" class="dash-skeleton">—</b> · <span data-draw="plabel">—</span> 수익률 1위 <b data-draw="leader" class="dash-skeleton">—</b>, 최하위 <b data-draw="laggard" class="dash-skeleton">—</b>. 상위 10개 평균 <b data-draw="topavg" class="dash-skeleton">—</b>, 하위 10개 평균 <b data-draw="botavg" class="dash-skeleton">—</b>. 같은 기간 KOSPI <b data-draw="bmk" class="dash-skeleton">—</b>, KOSDAQ <b data-draw="bmq" class="dash-skeleton">—</b>.</p>
+    <p class="em-upd">데이터 갱신 <span id="updated">불러오는 중…</span> · 평일 10:00·14:00·15:30 무렵 자동 갱신</p>
+  </header>
+  <div class="em-controls" id="controls">
+    <div class="em-seg" role="group" aria-label="기간" id="period-seg">
+      <button type="button" data-period="r5d" aria-pressed="false">5일</button>
+      <button type="button" data-period="r10d" aria-pressed="false">10일</button>
+      <button type="button" data-period="r20d" aria-pressed="true">20일</button>
+      <button type="button" data-period="r3m" aria-pressed="false">3개월</button>
+      <button type="button" data-period="r6m" aria-pressed="false">6개월</button>
+      <button type="button" data-period="r1y" aria-pressed="false">1년</button>
+    </div>
+    <div class="em-seg" role="group" aria-label="구분" id="group-seg">
+      <button type="button" data-group="" aria-pressed="true">전체</button>
+      <button type="button" data-group="섹터" aria-pressed="false">섹터</button>
+      <button type="button" data-group="테마" aria-pressed="false">테마</button>
+    </div>
+  </div>
+  <section class="em-card" id="lines">
+    <h2>누적 수익률 추이 · <span data-draw="plabel">—</span></h2>
+    <p class="em-note">전체에서는 선택 기간 상위 3개와 하위 3개를, 섹터·테마에서는 해당 구분의 모든 ETF를 보여줍니다. 아래 표에서 행을 누르면 추가·제거됩니다. <button type="button" class="em-link" id="reset-sel">기본값으로</button></p>
+    <div class="em-legend" data-draw="legend"></div>
+    <div class="em-chart dash-skeleton" data-draw="lines"></div>
+  </section>
+  <section class="em-card" id="bars">
+    <h2>수익률 순위 · <span data-draw="plabel">—</span></h2>
+    <p class="em-note">빨강은 상승, 파랑은 하락입니다.</p>
+    <div class="em-bars dash-skeleton" data-draw="bars"></div>
+  </section>
+  <section class="em-card" id="risk">
+    <h2>ATR 대비 성과 · <span data-draw="plabel">—</span></h2>
+    <p class="em-note">가로축은 기간 평균 ATR%(하루 평균 변동폭을 전일 종가 대비로 본 값), 세로축은 기간 수익률입니다. 점선은 KOSPI와 같은 수익/ATR 수준으로, 점선보다 위에 있으면 같은 변동폭에서 KOSPI보다 더 올랐다는 뜻입니다. 수익/ATR은 기간 수익률을 (기간 ATR%×√거래일수)로 나눈 값이고, ATR14는 최근 14거래일 기준 현재 ATR%입니다.</p>
+    <div class="em-chart dash-skeleton" data-draw="risk"></div>
+    <div class="em-tablewrap">
+      <table class="em-table">
+        <thead><tr>
+          <th class="l">ETF (수익/ATR 순)</th><th>수익률</th><th>기간 ATR%</th><th>ATR14%</th><th>수익/ATR</th>
+        </tr></thead>
+        <tbody data-draw="risktab"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="em-card" id="heatmap">
+    <h2>기간별 수익률 표</h2>
+    <p class="em-note">열 제목을 누르면 정렬됩니다. 색이 진할수록 같은 기간 안에서 변동이 큽니다. 상장 기간이 짧아 계산할 수 없는 칸은 –로 표시합니다.</p>
+    <div class="em-tablewrap">
+      <table class="em-table">
+        <thead><tr>
+          <th class="l" data-field="category">카테고리</th><th class="l" data-field="name">ETF</th><th data-field="close">종가</th>
+          <th data-field="r5d">5일</th><th data-field="r10d">10일</th><th data-field="r20d">20일</th><th data-field="r3m">3개월</th><th data-field="r6m">6개월</th><th data-field="r1y">1년</th>
+        </tr></thead>
+        <tbody data-draw="heat"></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="em-foot">시세는 네이버 금융 일별 시세 기준입니다. 장중 값은 갱신 시점의 현재가로, 다음 갱신 때 확정 종가로 바뀝니다. GitHub Actions 예약 실행은 몇 분에서 수십 분 늦어질 수 있습니다. 투자 권유가 아닌 참고용 자료입니다.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+  const L = {}, C = {}, D = {}, draws = {};
+  const run = (n) => { const fn = draws[n]; if (!fn) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => { try { fn(el); } catch (e) { console.error(n, e); } }); };
+  window.dash = {
+    colors: ['#c0392b', '#2471a3', '#d68910', '#1e8449', '#7d3c98', '#17a589', '#ba4a00', '#2e4053', '#a93226', '#5d6d7e'],
+    loader: (id, o) => { L[id] = o.fn; },
+    calc: (id, o) => { C[id] = o; },
+    data: (id) => D[id] || {status: 'loading', data: []},
+    draw: (n, fn) => { if (fn) draws[n] = fn; run(n); },
+    _all: () => Object.keys(draws).forEach(run),
+    _load: async () => {
+      const get = async (f) => { const r = await fetch(f, {cache: 'no-cache'}); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+      try { const m = await get('data/meta.json'); document.getElementById('updated').textContent = m.updated || '—'; } catch (e) { document.getElementById('updated').textContent = '—'; }
+      await Promise.all(Object.keys(L).map(async (id) => {
+        try { const ans = await get('data/' + id + '.json'); const out = L[id]({answer: ans}); D[id] = {status: 'ok', data: out.rows || out}; }
+        catch (e) { console.error(id, e); D[id] = {status: 'error', data: [], message: String(e)}; }
+      }));
+      Object.keys(C).forEach((id) => {
+        const c = C[id]; const ins = c.inputs.map((i) => D[i]);
+        if (ins.some((s) => !s || s.status !== 'ok')) { D[id] = {status: 'error', data: null}; return; }
+        try { D[id] = {status: 'ok', data: c.fn(...ins.map((s) => s.data))}; } catch (e) { console.error(id, e); D[id] = {status: 'error', data: null}; }
+      });
+      window.dash._all();
+    }
+  };
+}
+</script>
+<script>
+dash.loader('returns', {
+  fn: ({answer}) => {
+    const a = (answer && answer.content) || answer || {};
+    const v = a.values || [];
+    const num = (s) => { if (s == null || s === '') return null; const x = parseFloat(String(s).replace(/,/g, '')); return isNaN(x) ? null : x; };
+    const pct = (s) => { const x = num(String(s ?? '').replace('%', '')); return x == null ? null : x / 100; };
+    const rows = v.slice(1).filter((r) => r && r[2]).map((r) => ({
+      group: r[0] || '', category: r[1] || '', name: r[2], type: r[3] || '', code: String(r[4] || ''), asof: r[5] || null,
+      close: num(r[6]), r5d: pct(r[7]), r10d: pct(r[8]), r20d: pct(r[9]), r3m: pct(r[10]), r6m: pct(r[11]), r1y: pct(r[12])
+    }));
+    return {rows};
+  }
+});
+dash.loader('prices', {
+  fn: ({answer}) => {
+    const a = (answer && answer.content) || answer || {};
+    const v = a.values || [];
+    const names = v[0] || [], codes = v[1] || [];
+    const rows = [];
+    for (let j = 0; j < codes.length; j += 2) {
+      const code = String(codes[j] || ''); if (!code) continue;
+      for (let r = 3; r < v.length; r++) {
+        const row = v[r] || []; const d = row[j], c = row[j + 1];
+        if (!d || !c || !/^\d{4}-\d{2}-\d{2}/.test(d)) continue;
+        const x = parseFloat(String(c).replace(/,/g, ''));
+        if (!isNaN(x)) rows.push({code, name: names[j] || code, date: d.slice(0, 10), close: x});
+      }
+    }
+    const last = {}; const nm = {}; for (const r of rows) { if (!last[r.code] || r.date > last[r.code]) last[r.code] = r.date; nm[r.code] = r.name; }
+    for (const L of (a.live || []).slice(1)) {
+      const code = String(L[0] || ''), d = String(L[5] || ''), x = parseFloat(String(L[1] ?? '').replace(/,/g, ''));
+      if (code && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(x) && last[code] && d > last[code]) rows.push({code, name: nm[code], date: d, close: x});
+    }
+    return {rows};
+  }
+});
+dash.loader('hl', {
+  fn: ({answer}) => {
+    const a = (answer && answer.content) || answer || {};
+    const v = a.values || []; const codes = v[0] || []; const rows = [];
+    const day = (s) => { const m = /^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(s || '').trim()); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null; };
+    for (let j = 0; j < codes.length; j += 3) {
+      const code = String(codes[j] || ''); if (!code) continue;
+      for (let r = 2; r < v.length; r++) {
+        const row = v[r] || []; const d = day(row[j]); if (!d) continue;
+        const h = parseFloat(String(row[j + 1] ?? '').replace(/,/g, '')), l = parseFloat(String(row[j + 2] ?? '').replace(/,/g, ''));
+        if (!isNaN(h) && !isNaN(l)) rows.push({code, date: d, high: h, low: l});
+      }
+    }
+    const last = {}; for (const r of rows) if (!last[r.code] || r.date > last[r.code]) last[r.code] = r.date;
+    for (const L of (a.live || []).slice(1)) {
+      const code = String(L[0] || ''), d = String(L[5] || ''), h = parseFloat(String(L[2] ?? '').replace(/,/g, '')), l = parseFloat(String(L[3] ?? '').replace(/,/g, ''));
+      if (code && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(h) && !isNaN(l) && last[code] && d > last[code]) rows.push({code, date: d, high: h, low: l});
+    }
+    return {rows};
+  }
+});
+dash.calc('riskret', {
+  inputs: ['prices', 'hl'],
+  fn: (prices, hl) => {
+    const periods = [['r5d','td',5],['r10d','td',10],['r20d','td',20],['r3m','cd',91],['r6m','cd',182],['r1y','cd',365]];
+    const hlm = new Map(); for (const r of hl) hlm.set(r.code + '|' + r.date, r);
+    const by = new Map();
+    for (const r of prices) { if (!by.has(r.code)) by.set(r.code, {name: r.name, pts: []}); const x = hlm.get(r.code + '|' + r.date); by.get(r.code).pts.push({t: Date.parse(r.date + 'T00:00:00Z'), c: +r.close, h: x ? +x.high : null, l: x ? +x.low : null}); }
+    const out = [];
+    by.forEach((g, code) => {
+      const a = g.pts.sort((x, y) => x.t - y.t); const L = a.length - 1; if (L < 2) return;
+      const trp = a.map((p, i) => { if (i === 0 || p.h == null || p.l == null) return null; const pc = a[i - 1].c; return Math.max(p.h - p.l, Math.abs(p.h - pc), Math.abs(p.l - pc)) / pc; });
+      let atr14 = null; const tv = trp.filter((x) => x != null);
+      if (tv.length >= 14) { atr14 = tv.slice(0, 14).reduce((s, x) => s + x, 0) / 14; for (let i = 14; i < tv.length; i++) atr14 = (atr14 * 13 + tv[i]) / 14; }
+      for (const [period, kind, n] of periods) {
+        let b;
+        if (kind === 'td') b = L - n;
+        else { const lim = a[L].t - n * 864e5; b = -1; for (let i = L; i >= 0; i--) { if (a[i].t <= lim) { b = i; break; } } }
+        if (b < 0) continue;
+        const w = trp.slice(b + 1, L + 1).filter((x) => x != null); if (!w.length) continue;
+        const atr = w.reduce((s, x) => s + x, 0) / w.length; const days = L - b;
+        const ret = a[L].c / a[b].c - 1;
+        out.push({key: code + '|' + period, code, name: g.name, period, ret, atr, atr14, ratio: atr > 0 ? ret / (atr * Math.sqrt(days)) : null, days});
+      }
+    });
+    return out;
+  }
+});
+</script>
+<script>
+{
+  const P = {r5d:{l:'5일',k:'td',n:5}, r10d:{l:'10일',k:'td',n:10}, r20d:{l:'20일',k:'td',n:20}, r3m:{l:'3개월',k:'cd',n:91}, r6m:{l:'6개월',k:'cd',n:182}, r1y:{l:'1년',k:'cd',n:365}};
+  const EM = window.EM = {period:'r20d', group:'', sort:null, dir:-1, sel:null};
+  EM.UP = '#d93a3a'; EM.DN = '#2f6fd6';
+  EM.fmt = (v) => (v == null || isNaN(v)) ? '–' : (v > 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
+  EM.isBM = (r) => r.group === 'BM';
+  EM.bms = () => { const s = dash.data('returns'); return s.status === 'ok' ? s.data.filter(EM.isBM) : []; };
+  EM.isBMcode = (c) => EM.bms().some((r) => r.code === c);
+  EM.rows = () => { const s = dash.data('returns'); if (s.status !== 'ok') return []; return s.data.filter((r) => !EM.isBM(r) && (!EM.group || r.group === EM.group)); };
+  EM.ranked = () => EM.rows().filter((r) => r[EM.period] != null).sort((a, b) => b[EM.period] - a[EM.period]);
+  EM.selected = () => {
+    const all = new Set(EM.rows().map((r) => r.code));
+    if (EM.sel) return [...EM.sel].filter((c) => all.has(c));
+    const rk = EM.ranked(); const out = [];
+    if (EM.group) return rk.map((r) => r.code);
+    rk.slice(0, 3).concat(rk.slice(-3)).forEach((r) => { if (!out.includes(r.code)) out.push(r.code); });
+    return out;
+  };
+  EM.colorOf = (code) => { if (EM.isBMcode(code)) return code === 'KOSPI' ? 'var(--color-fg)' : 'var(--color-fg-muted)'; const s = EM.selected(); const i = s.indexOf(code); if (i < 0) return null; if (s.length <= dash.colors.length) return dash.colors[i]; return d3.hsl((i * 360 / s.length + 10) % 360, 0.62, 0.52).formatHex(); };
+  EM.toggle = (code) => { if (EM.isBMcode(code)) return; if (!EM.sel) EM.sel = new Set(EM.selected()); if (EM.sel.has(code)) EM.sel.delete(code); else EM.sel.add(code); EM.redraw(); };
+  EM.redraw = () => ['asof','plabel','leader','laggard','topavg','botavg','bmk','bmq','legend','lines','bars','risk','risktab','heat'].forEach((n) => dash.draw(n));
+  EM.priceMap = (data) => {
+    if (EM._pm && EM._pm.ref === data) return EM._pm.map;
+    const parse = d3.utcParse('%Y-%m-%d'); const map = new Map();
+    data.forEach((r) => { const d = parse(r.date); if (!d) return; if (!map.has(r.code)) map.set(r.code, []); map.get(r.code).push({date: d, close: +r.close, name: r.name}); });
+    map.forEach((arr) => arr.sort((a, b) => a.date - b.date));
+    EM._pm = {ref: data, map}; return map;
+  };
+  const setPressed = (seg, attr, val) => seg && seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
+  const markHead = () => document.querySelectorAll('#heatmap .em-table th').forEach((th) => {
+    th.classList.toggle('is-period', th.dataset.field === EM.period);
+    const key = EM.sort || EM.period;
+    th.setAttribute('aria-sort', th.dataset.field === key ? (EM.dir < 0 ? 'descending' : 'ascending') : 'none');
+  });
+  const pseg = document.getElementById('period-seg');
+  pseg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-period]'); if (!b) return;
+    EM.period = b.dataset.period; EM.sort = null; EM.dir = -1; EM.sel = null;
+    setPressed(pseg, 'data-period', EM.period); markHead(); EM.redraw();
+  });
+  const gseg = document.getElementById('group-seg');
+  gseg.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-group]'); if (!b) return;
+    EM.group = b.dataset.group; EM.sel = null;
+    setPressed(gseg, 'data-group', EM.group); EM.redraw();
+  });
+  document.getElementById('reset-sel').addEventListener('click', () => { EM.sel = null; EM.redraw(); });
+  document.querySelector('#heatmap .em-table thead').addEventListener('click', (e) => {
+    const h = e.target.closest('th[data-field]'); if (!h) return;
+    const f = h.dataset.field; const txt = f === 'name' || f === 'category';
+    if ((EM.sort || EM.period) === f) EM.dir = -EM.dir; else { EM.sort = f; EM.dir = txt ? 1 : -1; }
+    markHead(); dash.draw('heat');
+  });
+  markHead();
+
+  const status = (el, s, msg) => {
+    if (s.status === 'loading') return false;
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? msg : '—'; return false; }
+    return true;
+  };
+  const markPct = (span, r) => { span.textContent = EM.fmt(r[EM.period]); span.className = r[EM.period] >= 0 ? 'up' : 'dn'; };
+
+  dash.draw('plabel', (el) => { el.textContent = P[EM.period].l; });
+  dash.draw('asof', (el) => {
+    const s = dash.data('returns'); if (!status(el, s, '불러오지 못함')) return;
+    const d = s.data.map((r) => r.asof).filter(Boolean).sort().pop();
+    el.textContent = d || '—';
+  });
+  const ends = (which) => (el) => {
+    const s = dash.data('returns'); if (!status(el, s, '–')) return;
+    const rk = EM.ranked(); const r = which === 'top' ? rk[0] : rk[rk.length - 1];
+    if (!r) { el.textContent = '—'; return; }
+    const name = document.createElement('span'); name.textContent = r.name + ' ';
+    const v = document.createElement('span'); markPct(v, r);
+    el.replaceChildren(name, '(', v, ')');
+  };
+  dash.draw('leader', ends('top'));
+  dash.draw('laggard', ends('bottom'));
+  const avg = (which) => (el) => {
+    const s = dash.data('returns'); if (!status(el, s, '–')) return;
+    const rk = EM.ranked(); const part = which === 'top' ? rk.slice(0, 10) : rk.slice(-10);
+    if (!part.length) { el.textContent = '—'; return; }
+    const m = d3.mean(part, (r) => r[EM.period]);
+    el.textContent = EM.fmt(m); el.className = m >= 0 ? 'up' : 'dn';
+  };
+  dash.draw('topavg', avg('top'));
+  dash.draw('botavg', avg('bottom'));
+
+  dash.draw('legend', (el) => {
+    const s = dash.data('returns'); if (s.status !== 'ok') { el.replaceChildren(); return; }
+    const by = new Map(s.data.map((r) => [r.code, r]));
+    el.replaceChildren(...EM.selected().concat(EM.bms().map((r) => r.code)).map((c) => {
+      const r = by.get(c); const b = document.createElement('button'); b.type = 'button'; b.className = 'em-chip'; b.title = '차트에서 빼기';
+      const sw = document.createElement('span'); sw.className = 'em-sw'; sw.style.background = EM.colorOf(c);
+      const t = document.createElement('span'); t.textContent = r ? r.name : c;
+      const v = document.createElement('span'); if (r) markPct(v, r);
+      const x = document.createElement('span'); x.textContent = '×'; x.style.color = 'var(--color-fg-muted)';
+      if (EM.isBMcode(c)) { x.textContent = 'BM'; b.title = '비교 기준'; b.style.cursor = 'default'; sw.style.background = 'none'; sw.style.borderTop = '2px dashed ' + EM.colorOf(c); }
+      b.append(sw, t, v, x); b.addEventListener('click', () => EM.toggle(c)); return b;
+    }));
+  });
+
+  dash.draw('lines', (el) => {
+    const s = dash.data('prices'); if (!status(el, s, '가격 데이터를 불러오지 못했습니다.')) return;
+    const map = EM.priceMap(s.data); const p = P[EM.period]; const DAY = 864e5;
+    const series = EM.selected().concat(EM.bms().map((r) => r.code)).map((c) => {
+      const arr = map.get(c); if (!arr || arr.length < 2) return null; const L = arr.length - 1; let b;
+      if (p.k === 'td') b = L - p.n; else { const t = +arr[L].date - p.n * DAY; b = d3.bisectRight(arr.map((a) => +a.date), t) - 1; }
+      if (b < 0) return null; const base = arr[b].close;
+      return {code: c, name: arr[0].name, color: EM.colorOf(c), pts: arr.slice(b).map((a) => ({date: a.date, v: a.close / base - 1}))};
+    }).filter(Boolean);
+    el.replaceChildren(); el.style.position = 'relative';
+    if (!series.length) { const m = document.createElement('p'); m.className = 'em-note'; m.textContent = '선택한 ETF가 없거나, 이 기간을 계산할 만큼 상장 기간이 길지 않습니다.'; el.append(m); return; }
+    const W = Math.max(280, el.clientWidth || 600), H = 320, M = {t: 12, r: 16, b: 28, l: 52};
+    const all = series.flatMap((d) => d.pts);
+    const x = d3.scaleUtc().domain(d3.extent(all, (d) => d.date)).range([M.l, W - M.r]);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (d) => d.v)), Math.max(0, d3.max(all, (d) => d.v))]).nice().range([H - M.b, M.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', P[EM.period].l + ' 누적 수익률 추이');
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat(p.k === 'td' ? '%m/%d' : '%y.%m')));
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('+.0%'))).call((g) => g.select('.domain').remove());
+    svg.append('line').attr('class', 'zero').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(0)).attr('y2', y(0));
+    const line = d3.line().x((d) => x(d.date)).y((d) => y(d.v));
+    svg.append('g').selectAll('path').data(series).join('path').attr('fill', 'none').attr('stroke-width', series.length > 10 ? 1.25 : 2).style('stroke', (d) => d.color).attr('stroke-dasharray', (d) => EM.isBMcode(d.code) ? '6 4' : null).attr('d', (d) => line(d.pts));
+    const guide = svg.append('line').attr('y1', M.t).attr('y2', H - M.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const dots = svg.append('g').selectAll('circle').data(series).join('circle').attr('r', 3.5).style('fill', (d) => d.color).style('display', 'none');
+    const tip = d3.select(el).append('div').attr('class', 'em-tip').style('display', 'none');
+    const dates = Array.from(new Set(all.map((d) => +d.date))).sort((a, b) => a - b);
+    const fd = d3.utcFormat('%Y-%m-%d');
+    svg.append('rect').attr('x', M.l).attr('y', M.t).attr('width', W - M.l - M.r).attr('height', H - M.t - M.b).style('fill', 'transparent')
+      .on('mousemove touchmove', (ev) => {
+        const [mx] = d3.pointer(ev); const t = +x.invert(mx); const i = Math.min(dates.length - 1, Math.max(0, d3.bisectLeft(dates, t)));
+        const dt = (i > 0 && t - dates[i - 1] < dates[i] - t) ? dates[i - 1] : dates[i];
+        const vals = series.map((s) => { const q = s.pts.find((p) => +p.date === dt); return q ? {s, v: q.v} : null; }).filter(Boolean).sort((a, b) => b.v - a.v);
+        guide.style('display', null).attr('x1', x(dt)).attr('x2', x(dt));
+        dots.style('display', (d) => vals.some((o) => o.s === d) ? null : 'none').attr('cx', x(dt)).attr('cy', (d) => { const o = vals.find((o) => o.s === d); return o ? y(o.v) : 0; });
+        tip.style('display', null).selectAll('*').remove();
+        tip.append('div').attr('class', 'd').text(fd(new Date(dt)));
+        vals.forEach((o) => { const r = tip.append('div'); r.append('span').attr('class', 'em-sw').style('background', o.s.color).style('margin-right', '6px'); r.append('span').text(o.s.name + ' '); r.append('b').attr('class', o.v >= 0 ? 'up' : 'dn').text(EM.fmt(o.v)); });
+        const tw = tip.node().offsetWidth; let left = x(dt) + 12; if (left + tw > W) left = x(dt) - tw - 12;
+        tip.style('left', Math.max(0, left) + 'px').style('top', (M.t + 4) + 'px');
+      })
+      .on('mouseleave touchend', () => { guide.style('display', 'none'); dots.style('display', 'none'); tip.style('display', 'none'); });
+  });
+
+  dash.draw('bars', (el) => {
+    const s = dash.data('returns'); if (!status(el, s, '수익률 데이터를 불러오지 못했습니다.')) return;
+    const rows = EM.ranked().concat(EM.bms().filter((r) => r[EM.period] != null)).sort((a, b) => b[EM.period] - a[EM.period]); el.replaceChildren();
+    if (!rows.length) { el.textContent = '—'; return; }
+    const W = Math.max(280, el.clientWidth || 600), rh = 20, H = rows.length * rh + 8;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', P[EM.period].l + ' 수익률 순위 막대 차트');
+    const names = svg.append('g'); names.selectAll('text').data(rows).join('text').text((d) => d.name).attr('y', (d, i) => i * rh + rh / 2 + 4);
+    let lw = 0; names.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    const left = Math.min(lw + 10, W * 0.45), right = 56;
+    names.selectAll('text').attr('x', left - 8).attr('text-anchor', 'end');
+    const ext = d3.extent(rows, (d) => d[EM.period]);
+    const x = d3.scaleLinear().domain([Math.min(0, ext[0]), Math.max(0, ext[1])]).range([left, W - right]);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(Math.min(0, d[EM.period]))).attr('y', (d, i) => i * rh + 3).attr('height', rh - 6)
+      .attr('width', (d) => Math.max(1, Math.abs(x(d[EM.period]) - x(0)))).style('fill', (d) => EM.isBMcode(d.code) ? 'var(--color-fg-muted)' : (d[EM.period] >= 0 ? EM.UP : EM.DN)).style('opacity', (d) => EM.isBMcode(d.code) || EM.selected().includes(d.code) ? 1 : 0.6)
+      .style('cursor', 'pointer').on('click', (ev, d) => EM.toggle(d.code));
+    svg.append('line').attr('class', 'zero').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', H);
+    svg.append('g').selectAll('text').data(rows).join('text').attr('x', W - 4).attr('text-anchor', 'end').attr('y', (d, i) => i * rh + rh / 2 + 4).text((d) => EM.fmt(d[EM.period]));
+  });
+
+  dash.draw('heat', (tb) => {
+    const s = dash.data('returns');
+    if (s.status === 'loading') return;
+    if (s.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.className = 'l em-err'; td.textContent = '수익률 데이터를 불러오지 못했습니다.'; tr.append(td); tb.replaceChildren(tr); return; }
+    const rows = EM.rows().slice(); const key = EM.sort || EM.period; const dir = EM.dir;
+    rows.sort((a, b) => { const x = a[key], y = b[key]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return typeof x === 'string' ? dir * x.localeCompare(y, 'ko') : dir * (x - y); });
+    const pk = Object.keys(P); const cap = {}; pk.forEach((k) => { cap[k] = d3.max(rows, (r) => Math.abs(r[k] ?? 0)) || 1; });
+    const sel = EM.selected();
+    tb.replaceChildren(...EM.bms().concat(rows).map((r) => {
+      const tr = document.createElement('tr'); tr.title = '차트에 추가·제거';
+      if (EM.isBM(r)) { tr.classList.add('bm'); tr.title = '비교 기준(BM)'; }
+      const c1 = document.createElement('td'); c1.className = 'l'; c1.textContent = r.category;
+      const c2 = document.createElement('td'); c2.className = 'l nm'; const dot = document.createElement('span'); dot.className = 'em-dot';
+      const col = sel.includes(r.code) ? EM.colorOf(r.code) : null; if (col) { dot.style.background = col; dot.style.borderColor = col; }
+      c2.append(dot, document.createTextNode(r.name));
+      const c3 = document.createElement('td'); c3.textContent = r.close == null ? '–' : d3.format(',')(r.close);
+      const cells = pk.map((k) => { const td = document.createElement('td'); const v = r[k]; td.textContent = EM.fmt(v);
+        if (v != null) { const a = Math.round(Math.min(1, Math.abs(v) / cap[k]) * 45); td.style.background = `color-mix(in srgb, ${v >= 0 ? EM.UP : EM.DN} ${a}%, transparent)`; }
+        if (k === EM.period) td.style.fontWeight = 'var(--cds-font-weight-medium)'; return td; });
+      tr.append(c1, c2, c3, ...cells); tr.addEventListener('click', () => EM.toggle(r.code)); return tr;
+    }));
+  });
+
+  const bmDraw = (code) => (el) => {
+    const s = dash.data('returns'); if (!status(el, s, '–')) return;
+    const r = EM.bms().find((x) => x.code === code);
+    if (!r) { el.textContent = '—'; return; }
+    markPct(el, r);
+  };
+  dash.draw('bmk', bmDraw('KOSPI'));
+  dash.draw('bmq', (el) => bmDraw(EM.bms().some((r) => r.code === 'KOSDAQ') ? 'KOSDAQ' : '229200')(el));
+
+  EM.riskPts = (s) => {
+    const codes = new Set(EM.rows().map((r) => r.code)), bm = new Set(EM.bms().map((r) => r.code));
+    return (s.data || []).filter((d) => d.period === EM.period && (codes.has(d.code) || bm.has(d.code)) && d.atr != null);
+  };
+  const fmtVol = (v) => v == null ? '–' : (v * 100).toFixed(2) + '%';
+  const fmtRatio = (v) => v == null ? '–' : (v > 0 ? '+' : '') + v.toFixed(2);
+
+  dash.draw('risk', (el) => {
+    const s = dash.data('riskret'); if (!status(el, s, 'ATR 계산에 필요한 가격 데이터를 불러오지 못했습니다.')) return;
+    const pts = EM.riskPts(s); el.replaceChildren(); el.style.position = 'relative';
+    if (!pts.length) { el.textContent = '—'; return; }
+    const W = Math.max(280, el.clientWidth || 600), H = 360, M = {t: 14, r: 16, b: 40, l: 52};
+    const x = d3.scaleLinear().domain([0, d3.max(pts, (d) => d.atr) * 1.08]).nice().range([M.l, W - M.r]);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(pts, (d) => d.ret)), Math.max(0, d3.max(pts, (d) => d.ret))]).nice().range([H - M.b, M.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', P[EM.period].l + ' ATR 대비 수익률 산점도');
+    svg.append('g').attr('class', 'grid').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - M.l - M.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat(d3.format('.1%')));
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('+.0%'))).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('x', W - M.r).attr('y', H - 6).attr('text-anchor', 'end').text('ATR%(일평균 변동폭) →');
+    svg.append('text').attr('x', M.l + 4).attr('y', M.t + 10).text('↑ 수익률');
+    svg.append('line').attr('class', 'zero').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(0)).attr('y2', y(0));
+    const cid = 'emclip-risk';
+    svg.append('clipPath').attr('id', cid).append('rect').attr('x', M.l).attr('y', M.t).attr('width', W - M.l - M.r).attr('height', H - M.t - M.b);
+    const k = pts.find((d) => d.code === 'KOSPI');
+    if (k && k.ratio != null) {
+      const slope = k.ratio * Math.sqrt(k.days); const x1 = x.domain()[1];
+      svg.append('line').attr('clip-path', `url(#${cid})`).attr('x1', x(0)).attr('y1', y(0)).attr('x2', x(x1)).attr('y2', y(slope * x1))
+        .style('stroke', 'var(--color-fg-muted)').attr('stroke-dasharray', '5 4');
+    }
+    const sel = EM.selected();
+    const etf = pts.filter((d) => !EM.isBMcode(d.code)), bm = pts.filter((d) => EM.isBMcode(d.code));
+    const rk = etf.filter((d) => d.ratio != null).sort((a, b) => b.ratio - a.ratio);
+    const lab = new Set(rk.slice(0, 3).concat(rk.slice(-3)).map((d) => d.code));
+    const tip = d3.select(el).append('div').attr('class', 'em-tip').style('display', 'none');
+    const show = (ev, d) => {
+      tip.style('display', null).selectAll('*').remove();
+      tip.append('div').append('b').text(d.name);
+      tip.append('div').text('수익률 ' + EM.fmt(d.ret));
+      tip.append('div').text('기간 ATR% ' + fmtVol(d.atr));
+      tip.append('div').text('ATR14% ' + fmtVol(d.atr14));
+      tip.append('div').text('수익/ATR ' + fmtRatio(d.ratio));
+      const tw = tip.node().offsetWidth; let left = x(d.atr) + 10; if (left + tw > W) left = x(d.atr) - tw - 10;
+      tip.style('left', Math.max(0, left) + 'px').style('top', Math.max(0, y(d.ret) - 20) + 'px');
+    };
+    const hide = () => tip.style('display', 'none');
+    svg.append('g').selectAll('circle').data(etf).join('circle').attr('cx', (d) => x(d.atr)).attr('cy', (d) => y(d.ret)).attr('r', (d) => sel.includes(d.code) ? 6 : 4.5)
+      .style('fill', (d) => d.ret >= 0 ? EM.UP : EM.DN).style('opacity', 0.85).style('stroke', (d) => sel.includes(d.code) ? 'var(--color-fg)' : 'var(--color-bg)').attr('stroke-width', (d) => sel.includes(d.code) ? 1.5 : 1)
+      .style('cursor', 'pointer').on('mouseenter', show).on('mouseleave', hide).on('click', (ev, d) => EM.toggle(d.code));
+    svg.append('g').selectAll('circle').data(bm).join('circle').attr('cx', (d) => x(d.atr)).attr('cy', (d) => y(d.ret)).attr('r', 6.5)
+      .style('fill', 'var(--color-bg)').style('stroke', 'var(--color-fg)').attr('stroke-width', 2).on('mouseenter', show).on('mouseleave', hide);
+    svg.append('g').selectAll('text').data(bm.concat(etf.filter((d) => lab.has(d.code)))).join('text')
+      .attr('x', (d) => x(d.atr) + 8).attr('y', (d) => y(d.ret) + 4).attr('text-anchor', (d) => x(d.atr) > W * 0.7 ? 'end' : 'start')
+      .attr('dx', (d) => x(d.atr) > W * 0.7 ? -16 : 0).style('pointer-events', 'none').text((d) => d.name)
+      .call((sl) => {
+        const kept = [];
+        const hit = (a, b) => !(a.x + a.width < b.x || b.x + b.width < a.x || a.y + a.height < b.y || b.y + b.height < a.y);
+        sl.each(function () {
+          const b = this.getBBox(); const box = {x: b.x - 2, y: b.y - 1, width: b.width + 4, height: b.height + 2};
+          if (kept.some((q) => hit(q, box)) || box.x < 0 || box.x + box.width > W) this.style.display = 'none'; else kept.push(box);
+        });
+      });
+  });
+
+  dash.draw('risktab', (tb) => {
+    const s = dash.data('riskret');
+    if (s.status === 'loading') return;
+    if (s.status !== 'ok') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.className = 'l em-err'; td.textContent = 'ATR 데이터를 계산하지 못했습니다.'; tr.append(td); tb.replaceChildren(tr); return; }
+    const pts = EM.riskPts(s).sort((a, b) => (b.ratio ?? -1e9) - (a.ratio ?? -1e9));
+    tb.replaceChildren(...pts.map((d) => {
+      const tr = document.createElement('tr');
+      if (EM.isBMcode(d.code)) tr.classList.add('bm'); else tr.addEventListener('click', () => EM.toggle(d.code));
+      const c1 = document.createElement('td'); c1.className = 'l nm'; c1.textContent = d.name;
+      const c2 = document.createElement('td'); c2.textContent = EM.fmt(d.ret); c2.className = d.ret >= 0 ? 'up' : 'dn';
+      const c3 = document.createElement('td'); c3.textContent = fmtVol(d.atr);
+      const c3b = document.createElement('td'); c3b.textContent = fmtVol(d.atr14);
+      const c4 = document.createElement('td'); c4.textContent = fmtRatio(d.ratio); c4.style.fontWeight = 'var(--cds-font-weight-medium)';
+      tr.append(c1, c2, c3, c3b, c4); return tr;
+    }));
+  });
+
+  let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ['lines', 'bars', 'risk'].forEach((n) => dash.draw(n)), 150); });
+  ro.observe(document.querySelector('.wrap'));
+  dash._load();
+}
+</script>
+</body>
+</html>

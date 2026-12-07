@@ -1,0 +1,296 @@
+[
+ {
+  "group": "섹터",
+  "category": "반도체",
+  "name": "TIGER 반도체TOP10",
+  "type": "압축형",
+  "code": "396500"
+ },
+ {
+  "group": "섹터",
+  "category": "반도체(HBM)",
+  "name": "PLUS 코리아HBM반도체",
+  "type": "압축형",
+  "code": "0239Y0"
+ },
+ {
+  "group": "섹터",
+  "category": "2차전지",
+  "name": "KODEX 2차전지산업",
+  "type": "분산형",
+  "code": "305720"
+ },
+ {
+  "group": "테마",
+  "category": "2차전지(전고체)",
+  "name": "SOL 전고체배터리&실리콘음극재",
+  "type": "확인 필요",
+  "code": "0005D0"
+ },
+ {
+  "group": "섹터",
+  "category": "2차전지(소재)",
+  "name": "TIGER 2차전지소재Fn",
+  "type": "분산형",
+  "code": "462010"
+ },
+ {
+  "group": "섹터",
+  "category": "조선",
+  "name": "SOL 조선TOP3플러스",
+  "type": "압축형",
+  "code": "466920"
+ },
+ {
+  "group": "섹터",
+  "category": "조선",
+  "name": "KODEX K조선TOP10",
+  "type": "압축형",
+  "code": "0115D0"
+ },
+ {
+  "group": "테마",
+  "category": "조선·해운",
+  "name": "HANARO Fn조선해운",
+  "type": "분산형",
+  "code": "441540"
+ },
+ {
+  "group": "섹터",
+  "category": "중공업",
+  "name": "TIGER 200 중공업",
+  "type": "분산형",
+  "code": "139230"
+ },
+ {
+  "group": "섹터",
+  "category": "운송",
+  "name": "KODEX 운송",
+  "type": "분산형",
+  "code": "140710"
+ },
+ {
+  "group": "섹터",
+  "category": "방산",
+  "name": "PLUS K방산",
+  "type": "압축형",
+  "code": "449450"
+ },
+ {
+  "group": "섹터",
+  "category": "우주항공",
+  "name": "PLUS 우주항공",
+  "type": "분산형",
+  "code": "421320"
+ },
+ {
+  "group": "섹터",
+  "category": "원자력",
+  "name": "HANARO 원자력iSelect",
+  "type": "분산형",
+  "code": "434730"
+ },
+ {
+  "group": "섹터",
+  "category": "전력설비",
+  "name": "KODEX AI전력핵심설비",
+  "type": "압축형",
+  "code": "487240"
+ },
+ {
+  "group": "섹터",
+  "category": "신재생(태양광·ESS)",
+  "name": "PLUS 태양광&ESS",
+  "type": "확인 필요",
+  "code": "457990"
+ },
+ {
+  "group": "섹터",
+  "category": "신재생",
+  "name": "TIGER Fn신재생에너지",
+  "type": "분산형",
+  "code": "377990"
+ },
+ {
+  "group": "테마",
+  "category": "신재생(수소)",
+  "name": "RISE 수소경제테마",
+  "type": "확인 필요",
+  "code": "367770"
+ },
+ {
+  "group": "섹터",
+  "category": "신재생",
+  "name": "KODEX 신재생에너지액티브",
+  "type": "액티브",
+  "code": "385510"
+ },
+ {
+  "group": "섹터",
+  "category": "은행",
+  "name": "KODEX 은행",
+  "type": "분산형",
+  "code": "091170"
+ },
+ {
+  "group": "섹터",
+  "category": "증권",
+  "name": "KODEX 증권",
+  "type": "분산형",
+  "code": "102970"
+ },
+ {
+  "group": "섹터",
+  "category": "보험",
+  "name": "KODEX 보험",
+  "type": "분산형",
+  "code": "140700"
+ },
+ {
+  "group": "섹터",
+  "category": "지주회사",
+  "name": "TIGER 지주회사",
+  "type": "분산형",
+  "code": "307520"
+ },
+ {
+  "group": "섹터",
+  "category": "건설",
+  "name": "KODEX 건설",
+  "type": "분산형",
+  "code": "117700"
+ },
+ {
+  "group": "섹터",
+  "category": "바이오·헬스케어",
+  "name": "TIGER 바이오TOP10",
+  "type": "압축형",
+  "code": "364970"
+ },
+ {
+  "group": "섹터",
+  "category": "바이오테크(코스닥)",
+  "name": "TIGER 코스닥150바이오테크",
+  "type": "분산형",
+  "code": "261070"
+ },
+ {
+  "group": "섹터",
+  "category": "자동차",
+  "name": "KODEX 자동차",
+  "type": "분산형",
+  "code": "091180"
+ },
+ {
+  "group": "섹터",
+  "category": "철강",
+  "name": "KODEX 철강",
+  "type": "분산형",
+  "code": "117680"
+ },
+ {
+  "group": "섹터",
+  "category": "화학",
+  "name": "KODEX 에너지화학",
+  "type": "분산형",
+  "code": "117460"
+ },
+ {
+  "group": "섹터",
+  "category": "화장품",
+  "name": "TIGER 화장품",
+  "type": "분산형",
+  "code": "228790"
+ },
+ {
+  "group": "섹터",
+  "category": "소비재",
+  "name": "KODEX 필수소비재",
+  "type": "분산형",
+  "code": "266410"
+ },
+ {
+  "group": "섹터",
+  "category": "소비재",
+  "name": "TIGER 경기방어",
+  "type": "분산형",
+  "code": "139280"
+ },
+ {
+  "group": "섹터",
+  "category": "소비재",
+  "name": "HANARO Fn K-푸드",
+  "type": "분산형",
+  "code": "438900"
+ },
+ {
+  "group": "섹터",
+  "category": "엔터(K-POP)",
+  "name": "ACE KPOP포커스",
+  "type": "압축형",
+  "code": "475050"
+ },
+ {
+  "group": "섹터",
+  "category": "미디어·콘텐츠",
+  "name": "KODEX K콘텐츠",
+  "type": "분산형",
+  "code": "266360"
+ },
+ {
+  "group": "섹터",
+  "category": "호텔·여행·레저",
+  "name": "TIGER 여행레저",
+  "type": "확인 필요",
+  "code": "228800"
+ },
+ {
+  "group": "섹터",
+  "category": "로봇",
+  "name": "TIGER 코리아휴머노이드로봇산업",
+  "type": "분산형",
+  "code": "0148J0"
+ },
+ {
+  "group": "테마",
+  "category": "AI 소프트웨어",
+  "name": "SOL 한국AI소프트웨어",
+  "type": "확인 필요",
+  "code": "0105D0"
+ },
+ {
+  "group": "테마",
+  "category": "반도체 소부장(전공정)",
+  "name": "SOL 반도체전공정",
+  "type": "분산형",
+  "code": "475300"
+ },
+ {
+  "group": "테마",
+  "category": "반도체 소부장(후공정·장비)",
+  "name": "KODEX AI반도체핵심장비",
+  "type": "확인 필요",
+  "code": "471990"
+ },
+ {
+  "group": "테마",
+  "category": "반도체 소부장(후공정)",
+  "name": "SOL 반도체후공정",
+  "type": "분산형",
+  "code": "475310"
+ },
+ {
+  "group": "BM",
+  "category": "지수",
+  "name": "KOSPI",
+  "type": "지수",
+  "code": "KOSPI"
+ },
+ {
+  "group": "BM",
+  "category": "지수",
+  "name": "KOSDAQ",
+  "type": "지수",
+  "code": "KOSDAQ"
+ }
+]
